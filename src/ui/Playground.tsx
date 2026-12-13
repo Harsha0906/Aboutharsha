@@ -66,17 +66,18 @@ export default function Playground() {
                   </ul>
                   <div className="game-foot">
                     <span className="controls">⌨ {g.controls}</span>
-                    {g.repo ? (
-                      <a href={g.repo} target="_blank" rel="noreferrer" className="link">
-                        Source ↗
-                      </a>
-                    ) : (
-                      g.live && (
+                    <span className="game-links">
+                      {!g.play && g.live && (
                         <a href={g.live} target="_blank" rel="noreferrer" className="link">
-                          Open ↗
+                          Play ↗
                         </a>
-                      )
-                    )}
+                      )}
+                      {g.repo && (
+                        <a href={g.repo} target="_blank" rel="noreferrer" className="link">
+                          Source ↗
+                        </a>
+                      )}
+                    </span>
                   </div>
                 </div>
               </article>

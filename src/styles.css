@@ -236,6 +236,7 @@ img { max-width: 100%; display: block; }
 .game p { margin: 0 0 12px; font-size: 14px; color: var(--cream-dim); flex: 1; }
 .game-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .controls { font-family: var(--font-mono); font-size: 11px; color: var(--cream-faint); }
+.game-links { display: flex; gap: 14px; }
 .link { font-size: 13px; text-decoration: none; border-bottom: 1px solid var(--cream-faint); }
 .link:hover { border-color: var(--cream); }
 
