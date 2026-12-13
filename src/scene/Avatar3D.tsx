@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
+import { isCompact } from '../viewport'
 import { pointer } from '../state'
 import HoloGlow from './HoloGlow'
 import { smoothDamp } from '../motion'
@@ -134,7 +135,7 @@ export default function Avatar3D() {
   const lids = useRef<(THREE.Mesh | null)[]>([])
   const { camera, size } = useThree()
 
-  const isMobile = size.width < 768
+  const isMobile = isCompact(size.width, size.height)
   const scale = isMobile ? AVATAR_SCALE_MOBILE : AVATAR_SCALE_DESKTOP
 
   const invRoot = useMemo(() => ({ value: new THREE.Matrix4() }), [])

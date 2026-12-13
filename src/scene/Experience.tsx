@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import Avatar from './Avatar3D'
 import { pointer, scroll } from '../state'
 import { smoothDamp } from '../motion'
+import { isCompact } from '../viewport'
 
 type Stop = {
   pos: [number, number, number]
@@ -69,7 +70,8 @@ function pathFraction(t: number, fr: number[]) {
 
 function Rig() {
   const { camera, size } = useThree()
-  const desktop = size.width >= 768
+  // phones and portrait tablets get the centred mobile path; landscape tablets and desktops the wide one
+  const desktop = !isCompact(size.width, size.height)
   const stops = desktop ? DESKTOP : MOBILE
 
   const path = useMemo(() => {
@@ -128,9 +130,11 @@ const PAPER = '#efece6'
 
 export default function Experience({ onReady }: { onReady?: () => void }) {
   const lowPower = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency ?? 8) <= 4
+  // phones have 3x screens but small GPUs: 1.5x is sharp enough and keeps scrolling smooth
+  const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
   return (
     <Canvas
-      dpr={[1, lowPower ? 1.25 : 1.75]}
+      dpr={[1, lowPower ? 1.25 : touch ? 1.5 : 1.75]}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
       camera={{ position: [0, 0, 7.8], fov: 34, near: 0.1, far: 60 }}
     >
