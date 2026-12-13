@@ -38,16 +38,22 @@ export default function Playground() {
       </Reveal>
       <div className="game-grid">
         {games.map((g, i) => {
-          const playable = built?.includes(g.slug)
+          const playable = !!g.play && built?.includes(g.slug)
           return (
             <Reveal key={g.slug} delay={(i % 3) * 0.07} className={i === 0 ? 'game-feature' : undefined}>
               <article className="card game">
                 <button
                   className="game-cover"
-                  onClick={() => (playable ? setOpen(g) : window.open(g.live ?? g.repo, '_blank'))}
+                  onClick={() => (playable ? setOpen(g) : window.open(g.live ?? g.repo, '_blank', 'noopener'))}
                   aria-label={`Play ${g.name}`}
                 >
-                  <img src={g.cover} alt={`${g.name} screenshot`} loading="lazy" />
+                  {g.cover ? (
+                    <img src={g.cover} alt={`${g.name} screenshot`} loading="lazy" />
+                  ) : (
+                    <span className="game-art" style={{ ['--accent' as string]: g.accent ?? '#8a8f86' }} aria-hidden="true">
+                      <b>{g.name}</b>
+                    </span>
+                  )}
                   <span className="play-pill">▶ Play</span>
                 </button>
                 <div className="game-body">
@@ -60,9 +66,17 @@ export default function Playground() {
                   </ul>
                   <div className="game-foot">
                     <span className="controls">⌨ {g.controls}</span>
-                    <a href={g.repo} target="_blank" rel="noreferrer" className="link">
-                      Source ↗
-                    </a>
+                    {g.repo ? (
+                      <a href={g.repo} target="_blank" rel="noreferrer" className="link">
+                        Source ↗
+                      </a>
+                    ) : (
+                      g.live && (
+                        <a href={g.live} target="_blank" rel="noreferrer" className="link">
+                          Open ↗
+                        </a>
+                      )
+                    )}
                   </div>
                 </div>
               </article>

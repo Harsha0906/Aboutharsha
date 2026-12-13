@@ -99,6 +99,7 @@ export const projects: Project[] = [
       'AI Supply-Chain Disruption Recovery Platform: turns supply alerts into cost-optimal recovery plans via MILP optimization, Monte Carlo risk simulation, and LangGraph multi-agent supplier negotiation with a Telegram bot and 650+ tests.',
     tags: ['Python', 'FastAPI', 'LangGraph', 'Next.js', 'PostgreSQL', 'Supabase'],
     repo: gh('cascade0'),
+    live: 'https://cascade0.vercel.app/',
     accent: '#e2a45b',
     year: '2026',
   },
@@ -108,16 +109,26 @@ export const projects: Project[] = [
       'Shared Event Photo Archiver: full-stack event photo archiving platform supporting original-quality Cloudinary storage, real-time Firebase Firestore galleries, gated-access routing, and HTML5 Web Share integration.',
     tags: ['Next.js', 'TypeScript', 'Firebase', 'Cloudinary', 'Framer Motion'],
     repo: gh('clickv2'),
+    live: 'https://click26.netlify.app/',
     accent: '#c9b79c',
     year: '2026',
   },
   {
-    name: 'Cultiva',
+    name: 'Cyber Co',
     blurb:
-      'Gamified habit and focus Android app where completing real-world tasks grows a pixel-art farm. Built solo with Flutter, Flame, offline-first SQLite storage, notifications, and an in-app reward economy.',
-    tags: ['Flutter', 'Flame', 'Dart', 'SQLite', 'Android'],
-    repo: gh('cultiva'),
-    accent: '#88b07a',
+      'Day 1 as a junior security analyst. Explore the office, question staff and trace a social engineering attack before it spreads.',
+    tags: ['Phaser 3', 'React', 'TypeScript', 'Security'],
+    repo: gh('CyberCo'),
+    accent: '#6fa3c7',
+    year: '2026',
+  },
+  {
+    name: 'NeoType',
+    blurb: 'A clean typing speed tester. How fast are you, really?',
+    tags: ['JavaScript', 'Typing'],
+    repo: gh('neotype'),
+    live: 'https://neotype-delta.vercel.app',
+    accent: '#b59ad6',
     year: '2026',
   },
   {
@@ -172,10 +183,13 @@ export type Game = {
   name: string
   blurb: string
   controls: string
-  cover: string
-  repo: string
-  play: string
+  /** Screenshot; games without one get a generated title cover in `accent`. */
+  cover?: string
+  repo?: string
+  /** Bundled copy under public/play (see scripts/build-games.mjs). Otherwise Play opens `live`. */
+  play?: string
   live?: string
+  accent?: string
   tags: string[]
 }
 
@@ -203,37 +217,34 @@ export const games: Game[] = [
     tags: ['Three.js', 'Multiplayer', 'Sandbox'],
   },
   {
-    slug: 'cybervillage',
-    name: 'CyberVillage',
+    slug: 'career-citadel',
+    name: 'Career Citadel',
     blurb:
-      'A retro pixel-art village where every building hides a real cyber threat. Learn security by making timed decisions.',
-    controls: 'Arrow keys / WASD',
-    cover: './playground/cybervillage.jpg',
-    repo: gh('CyberVillage-'),
-    play: './play/cybervillage/index.html',
-    tags: ['Canvas', 'Pixel art', 'Edu-game'],
+      'A 3D multi-agent world. Step inside the citadel and explore it right in your browser.',
+    controls: 'Mouse + keyboard',
+    live: 'https://career-citadel.netlify.app/',
+    accent: '#7f9bd6',
+    tags: ['3D', 'Multi-agent', 'AI'],
   },
   {
-    slug: 'cyberco',
-    name: 'Cyber Co',
+    slug: 'cultiva',
+    name: 'Cultiva',
     blurb:
-      'Day 1 as a junior security analyst. Explore the office, question staff and trace a social engineering attack before it spreads.',
-    controls: 'WASD / arrow keys + mouse',
-    cover: './playground/cyberco.jpg',
-    repo: gh('CyberCo'),
-    play: './play/cyberco/index.html',
-    tags: ['Phaser 3', 'React', 'TypeScript'],
+      'A cozy pixel-art farm that grows as you finish your real-world daily tasks. Habits in, harvests out.',
+    controls: 'Mouse or touch',
+    repo: gh('cultiva'),
+    live: 'https://cultiva-play.web.app/',
+    accent: '#88b07a',
+    tags: ['Flutter', 'Flame', 'Cozy'],
   },
   {
-    slug: 'neotype',
-    name: 'Neotype',
-    blurb: 'A clean typing speed tester. How fast are you, really?',
-    controls: 'Keyboard',
-    cover: './playground/neotype.jpg',
-    repo: gh('neotype'),
-    play: './play/neotype/index.html',
-    live: 'https://neotype-delta.vercel.app',
-    tags: ['JavaScript', 'Typing'],
+    slug: 'ashgrove',
+    name: 'Ashgrove',
+    blurb: 'A haunted house for two. Grab a friend and find your way through Ashgrove together.',
+    controls: 'Keyboard or touch',
+    live: 'https://ashgrove-for-two.netlify.app/',
+    accent: '#b0705c',
+    tags: ['Horror', 'Co-op', 'Two players'],
   },
 ]
 
