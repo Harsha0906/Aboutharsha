@@ -12,9 +12,6 @@ const OUT = join(ROOT, 'public', 'play')
 const GAMES = [
   { slug: 'dunes', repo: 'DUNE-', kind: 'vite' },
   { slug: 'tiny-planets', repo: 'TINY-PLANETS', kind: 'static', exclude: ['README.md', 'netlify.toml', '.git'] },
-  { slug: 'cybervillage', repo: 'CyberVillage-', kind: 'static', exclude: ['.git', 'CyberQuest_Design_Doc.md', 'cyberquest.code-workspace'] },
-  { slug: 'cyberco', repo: 'CyberCo', kind: 'vite' },
-  { slug: 'neotype', repo: 'neotype', kind: 'static', exclude: ['.git'] },
 ]
 
 const sh = (cmd, cwd) => execSync(cmd, { cwd, stdio: 'inherit' })
