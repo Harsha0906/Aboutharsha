@@ -27,17 +27,19 @@ const EYEBALL_R = 0.034
 // The model is one mesh with one baked (Tripo) texture, so the shirt is recoloured in the shader:
 // pixels in the shirt's light-blue range (measured in the texture: hue ~204–219°, saturation
 // ~0.10–0.25) below the chin get the target colour, keeping their own light/dark shading.
-// Preview any option with ?shirt=black | navy | original (and ?shirt=debug to see the mask).
-type ShirtOption = 'original' | 'black' | 'navy' | 'debug'
-const SHIRT_DEFAULT: ShirtOption = 'navy'
-const SHIRTS: Record<Exclude<ShirtOption, 'original'>, { color: string; lift: number }> = {
+// 'holo' is the same navy with an iridescent sheen on top (see holoSheen in the shader).
+// Preview any option with ?shirt=holo | navy | black | original (and ?shirt=debug to see the mask).
+type ShirtOption = 'original' | 'black' | 'navy' | 'holo' | 'debug'
+const SHIRT_DEFAULT: ShirtOption = 'holo'
+const SHIRTS: Record<Exclude<ShirtOption, 'original'>, { color: string; lift: number; holo?: number }> = {
   black: { color: '#161616', lift: 0.16 }, // soft charcoal cloth, folds still catch light
   navy: { color: '#1b1f3a', lift: 0.12 }, // deep ink navy
+  holo: { color: '#1b1f3a', lift: 0.12, holo: 1 }, // the navy, plus foil light on folds and edges
   debug: { color: '#ff00ff', lift: 0 },
 }
 function shirtOption(): ShirtOption {
   const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('shirt')
-  return q === 'black' || q === 'navy' || q === 'original' || q === 'debug' ? q : SHIRT_DEFAULT
+  return q === 'black' || q === 'navy' || q === 'holo' || q === 'original' || q === 'debug' ? q : SHIRT_DEFAULT
 }
 const SHIRT = shirtOption()
 // average brightness (sRGB luma) of the shirt in the texture; shading is taken relative to it
@@ -139,6 +141,8 @@ export default function Avatar3D() {
   const scale = isMobile ? AVATAR_SCALE_MOBILE : AVATAR_SCALE_DESKTOP
 
   const invRoot = useMemo(() => ({ value: new THREE.Matrix4() }), [])
+  // eased cursor position: slides the holographic bands across the shirt
+  const holoShift = useMemo(() => ({ value: new THREE.Vector2(0, 0) }), [])
   const eyeSurfaceX = useMemo(() => ({ value: new THREE.Vector2(0.2, 0.2) }), [])
 
   // Raycast to find the exact face surface depth at each eye socket
@@ -171,6 +175,8 @@ export default function Avatar3D() {
         sh.uniforms.uShirt = { value: new THREE.Color(shirt?.color ?? '#000000').convertLinearToSRGB() }
         sh.uniforms.uShirtOn = { value: shirt ? 1 : 0 }
         sh.uniforms.uShirtLift = { value: shirt?.lift ?? 0 }
+        sh.uniforms.uHolo = { value: shirt?.holo ?? 0 }
+        sh.uniforms.uHoloShift = holoShift
         sh.vertexShader = sh.vertexShader
           .replace('#include <common>', '#include <common>\nuniform mat4 uInvRoot;\nvarying vec3 vRootPos;')
           .replace(
@@ -197,6 +203,27 @@ uniform vec3 uShirt;
 uniform float uShirtOn;
 uniform float uShirtLift;
 float gShirtMask = 0.0;
+float gShirtRel = 1.0; // baked light/dark shading of the cloth, 1 = average
+uniform float uHolo;
+uniform vec2 uHoloShift;
+// the glow's lilac / aqua / pink / gold (HoloGlow.tsx), deepened so they stay colourful on navy (linear)
+vec3 foilColor(float t) {
+  t = fract(t) * 4.0;
+  vec3 lilac = vec3(0.36, 0.20, 1.0);
+  vec3 c = mix(lilac, vec3(0.10, 0.80, 0.76), smoothstep(0.0, 1.0, t));
+  c = mix(c, vec3(1.0, 0.24, 0.52), smoothstep(1.0, 2.0, t));
+  c = mix(c, vec3(1.0, 0.66, 0.20), smoothstep(2.0, 3.0, t));
+  return mix(c, lilac, smoothstep(3.0, 4.0, t));
+}
+// n and v are in view space, so the bands move when the camera does as well as with the cursor
+vec3 holoSheen(vec3 n, vec3 v) {
+  float edge = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.0);
+  float angle = dot(n.xy, vec2(0.75, 0.5)) + dot(v.xy, vec2(1.6, 1.2)) + dot(uHoloShift, vec2(0.22, 0.14));
+  float across = vRootPos.z * -0.9 + vRootPos.y * 1.3;
+  float streak = pow(0.5 + 0.5 * sin((angle * 1.3 + across * 1.1) * 6.28318), 5.0);
+  float folds = smoothstep(0.55, 1.25, gShirtRel);
+  return foilColor(angle * 0.9 + across) * (edge * 0.42 + streak * 0.13) * mix(0.2, 1.0, folds);
+}
 vec3 hsvOf(vec3 c) {
   float mx = max(c.r, max(c.g, c.b));
   float mn = min(c.r, min(c.g, c.b));
@@ -225,6 +252,7 @@ vec3 recolorShirt(vec3 lin) {
   vec3 tinted = uShirt * rel + vec3(max(rel - 0.85, 0.0)) * uShirtLift;
   vec3 outLin = pow(clamp(tinted, 0.0, 1.0), vec3(2.2));
   gShirtMask = m * uShirtOn;
+  gShirtRel = rel;
   return mix(lin, outLin, gShirtMask);
 }`,
           )
@@ -235,6 +263,10 @@ vec3 recolorShirt(vec3 lin) {
             '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, max(roughnessFactor, 0.8), gShirtMask);',
           )
           .replace(
+            '#include <opaque_fragment>',
+            'if (uHolo > 0.0) outgoingLight += holoSheen(normal, normalize(vViewPosition)) * gShirtMask * uHolo;\n#include <opaque_fragment>',
+          )
+          .replace(
             'void main() {',
             `void main() {
   if (inEye(vec2(${EYES[0].z}, ${EYES[0].y}), uEyeX.x) || inEye(vec2(${EYES[1].z}, ${EYES[1].y}), uEyeX.y)) discard;`,
@@ -242,7 +274,7 @@ vec3 recolorShirt(vec3 lin) {
       }
       mat.needsUpdate = true
     })
-  }, [scene, surface, invRoot, eyeSurfaceX])
+  }, [scene, surface, invRoot, eyeSurfaceX, holoShift])
 
   const eyeTex = useMemo(() => makeEyeTexture(), [])
   const eyeMat = useMemo(
@@ -290,6 +322,12 @@ vec3 recolorShirt(vec3 lin) {
 
     o.updateMatrixWorld(true)
     invRoot.value.copy(r.matrixWorld).invert()
+
+    // ease the sheen toward the cursor, and back to rest when it leaves
+    const hdt = Math.min(dt, 0.1)
+    const h = holoShift.value
+    h.x = THREE.MathUtils.damp(h.x, pointer.active ? pointer.x : 0, 3, hdt)
+    h.y = THREE.MathUtils.damp(h.y, pointer.active ? pointer.y : 0, 3, hdt)
 
     // SEN-STYLE RELATIVE SCREEN-PROJECTED EYE TRACKING:
     // Calculates where the avatar's eyes are in screen NDC (-1..1)
