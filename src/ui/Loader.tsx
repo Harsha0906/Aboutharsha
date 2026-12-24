@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import type { Typewriter } from '../sound'
 import { loaderFaces, loaderName, loaderViewBox } from './loaderNames'
 
 const FLICK = 80 // ms each typeface stays on screen
@@ -7,24 +8,35 @@ const FLICK_REDUCED = 400
 const HOLD = 350 // ms to rest on the handwritten name before the site appears
 
 const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const flick = reduced ? FLICK_REDUCED : FLICK
+export const flick = reduced ? FLICK_REDUCED : FLICK
 
-export default function Loader({ done }: { done: boolean }) {
-  // a cached visit is ready almost at once: always play long enough to see every typeface at full speed
+type Props = { done: boolean; sound?: Typewriter; onClosed?: () => void }
+
+export default function Loader({ done, sound, onClosed }: Props) {
+  // a cached visit is ready almost at once: always play long enough to see every typeface at full speed,
+  // twice with sound so the typing has time to register
   const [played, setPlayed] = useState(false)
   const [closed, setClosed] = useState(false)
   const landed = done && played
 
   useEffect(() => {
-    const id = setTimeout(() => setPlayed(true), FLICK * loaderFaces.length)
-    return () => clearTimeout(id)
-  }, [])
+    sound?.start()
+    const id = setTimeout(() => setPlayed(true), FLICK * loaderFaces.length * (sound ? 2 : 1))
+    return () => {
+      clearTimeout(id)
+      sound?.stop()
+    }
+  }, [sound])
 
   useEffect(() => {
     if (!landed) return
-    const id = setTimeout(() => setClosed(true), HOLD)
+    sound?.land()
+    const id = setTimeout(() => {
+      setClosed(true)
+      onClosed?.()
+    }, HOLD)
     return () => clearTimeout(id)
-  }, [landed])
+  }, [landed, sound, onClosed])
 
   return (
     <AnimatePresence>
