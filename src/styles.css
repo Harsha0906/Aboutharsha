@@ -109,6 +109,17 @@ img { max-width: 100%; display: block; }
 /* visible for 1/15 of the cycle: one slot per typeface in loaderNames.ts */
 @keyframes loader-flick { 0% { opacity: 1; } 6.6667%, 100% { opacity: 0; } }
 
+/* above the loader too, so the sound can be turned on while the site is still loading */
+.sound-btn {
+  position: fixed; z-index: 101; right: 40px; bottom: 36px; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 0 16px; border: 1px solid var(--border); border-radius: 99px; cursor: pointer;
+  background: var(--glass-hi); color: var(--cream); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  transition: opacity 0.3s;
+}
+.sound-btn:disabled { opacity: 0.5; cursor: default; }
+.sound-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.sound-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ---------- content ---------- */
 .content { position: relative; z-index: 5; }
 
@@ -321,6 +332,7 @@ img { max-width: 100%; display: block; }
 
 @media (max-width: 760px) {
   .chrome .m-r, .chrome .m-bl, .nav { display: none; }
+  .sound-btn { right: auto; left: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); min-height: 44px; }
   .frame { inset: 12px; }
   .mark.tl { top: 5px; left: 6px; } .mark.tr { top: 5px; right: 6px; } .mark.bl { bottom: 5px; left: 6px; } .mark.br { bottom: 5px; right: 6px; }
   .m-tl { top: 26px; left: 28px; } .m-tr { top: 26px; right: 28px; }
